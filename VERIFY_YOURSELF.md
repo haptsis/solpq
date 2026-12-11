@@ -1,6 +1,6 @@
 # Verify Yourself in 5 Minutes (Zero-Trust Audit Guide)
 
-> **Language:** English | [Русский](docs/ru/VERIFY_YOURSELF.md)
+> **Language:** English
 
 > **$A \Leftrightarrow B$ Principle:** You **do not need** to trust the author, the `SolPQ` web UI, or `tools/sol_decode.py`. Every single number in [PQ_READINESS_REPORT.md](PQ_READINESS_REPORT.md) and [offline_verification.json](offline_verification.json) can be independently verified in 5–10 minutes using standard CLI tools (`curl`, `python3`, `sha256sum`, `solana`, `spl-token`, `readelf`, `node`) directly against Solana Mainnet RPC.
 
