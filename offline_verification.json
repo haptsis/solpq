@@ -1,0 +1,990 @@
+{
+  "schemaVersion": "1.1.0",
+  "auditDateUtc": "2026-12-09",
+  "decoderPath": "tools/sol_decode.py",
+  "decoderStats": {
+    "bytes": 44306,
+    "lines": 1120
+  },
+  "protocolsJsonPath": "src/data/protocols.json",
+  "pinnedSlots": {
+    "protocolsJsonBaseline": 478914119,
+    "accountBatchSnapshot": 479322217,
+    "programDataHeaders": 479322218,
+    "multisigsAndStates": 479322220,
+    "elfScanRange": [
+      479322594,
+      479322601
+    ]
+  },
+  "summary": {
+    "total": 19,
+    "confirmed": 15,
+    "confirmedWithOmissions": 2,
+    "partiallyRefuted": 2,
+    "fullyRefuted": 0,
+    "vitestPassed": "44/44",
+    "matchesScan19Fields": true,
+    "matchesScan19Order": false,
+    "averagesBaseline": {
+      "gov": 77.89,
+      "pq": 39.47,
+      "score": 67.11
+    },
+    "averagesAfterMarinadeFix": {
+      "gov": 79.47,
+      "pq": 40.0,
+      "score": 67.37
+    },
+    "cachedFixturesMatchLive": {
+      "orca.txt": {
+        "path": "fixtures/orca.txt",
+        "len": 1155,
+        "sha256": "3e379b46fe2842a86adbd0bd783953f2ba3c983a1a6d5c71b5967cba6f931ebc",
+        "ok": true
+      },
+      "token2022_sq3.b64": {
+        "path": "fixtures/token2022_sq3.b64",
+        "len": 250,
+        "sha256": "14da11e00a4cb95b04d884015656106776798afed1b036361c5bdf83422101a2",
+        "ok": true
+      },
+      "pyth_sq3.b64": {
+        "path": "fixtures/pyth_sq3.b64",
+        "len": 602,
+        "sha256": "fa26298cd07885834fd95780d77f6ded70f7ab87312c03d11279dbf247df3b88",
+        "ok": true
+      },
+      "pyusd_mint.b64": {
+        "path": "fixtures/pyusd_mint.b64",
+        "len": 866,
+        "sha256": "20c0b411b63f094b20de54e7e6a4786be5c971be85b7a76f10dd4fbe2ce63fe4",
+        "ok": true
+      },
+      "marinade_coral.b64": {
+        "path": "fixtures/marinade_coral.b64",
+        "len": 825,
+        "sha256": "ce688fd95c1ae4cb2ad4d862c4ea7949f8c10950ca8dfc501ee6254ebbfa4928",
+        "ok": true
+      },
+      "pump_global.b64": {
+        "path": "fixtures/pump_global.b64",
+        "len": 1104,
+        "sha256": "bc556ef56844abf3580516e9b7f24b291ce4041328a9f2b7c6eea87f934a7e5b",
+        "ok": true
+      }
+    }
+  },
+  "codeFindings": [
+    {
+      "id": "C1",
+      "severity": "CRITICAL",
+      "locations": [
+        "tools/sol_decode.py:57-72",
+        "tools/sol_decode.py:532-551",
+        "src/lib/solana/pdaDecoders.ts:13-24"
+      ],
+      "description": "SPL Governance V1 enum discriminants 3..10 are wrong (upstream spl-governance: 3=GovernanceV1, 4=ProgramGovernanceV1, 5=ProposalV1, 6=SignatoryRecordV1, 7=VoteRecordV1, 8=ProposalInstructionV1, 9=MintGovernanceV1, 10=TokenGovernanceV1). cmd_spl_gov also mislabels bytes 33..65 as Governed Acct for all non-Realm account types.",
+      "status": "FIXED"
+    },
+    {
+      "id": "C2",
+      "severity": "HIGH",
+      "locations": [
+        "tools/sol_decode.py:23",
+        "tools/sol_decode.py:318-365",
+        "src/lib/solana/multisig.ts:14-21",
+        "src/lib/solana/multisig.ts:179-225"
+      ],
+      "description": "SMPLVC8MxZ5Bf5EfF7PaMiTCxoBAcmkbM2vkrvMK8ho is Pyth/Squads Mesh (on-chain Anchor IDL mesh v0.0.1 at G64dgFqV...), NOT generic legacy Squads v3. Bytes 346..378 in FVQyHcoo... store live external_authority (9HKkxg5dpqjUEW1U2r76SpQCH7uvDMciytNYxrpwMVNc), so actual realloc tail is 224 bytes (160 non-zero), not 256 bytes (192 non-zero).",
+      "status": "FIXED"
+    },
+    {
+      "id": "C3",
+      "severity": "HIGH",
+      "locations": [
+        "tools/sol_decode.py:582-599",
+        "src/lib/solana/bpf.ts:21-27",
+        "src/lib/scoring.ts:271-275"
+      ],
+      "description": "Syscall sol_zk_token_elgamal_op does not exist in anza-xyz/agave syscalls/src/lib.rs. Missing syscalls/precompiles: sol_big_mod_exp (RSA), sol_curve_validate_point, sol_curve_decompress, sol_curve_pairing_map, KeccakSecp256k1, Secp256r1SigVerify, ZkE1Gama1Proof, deprecated ZkTokenProof. Also scoring.ts forces hndlExposed=true whenever generic sol_curve_group_op / sol_curve_multiscalar_mul is present.",
+      "status": "FIXED"
+    },
+    {
+      "id": "C4",
+      "severity": "HIGH",
+      "locations": [
+        "src/lib/solana/multisig.ts:109-172"
+      ],
+      "description": "parseSquadsV4MultisigAccount ignores config_authority (@40..72) for controlled Squads v4 multisigs (all 8 live scanned Squads v4 accounts currently have config_authority == 11111111111111111111111111111111).",
+      "status": "FIXED"
+    },
+    {
+      "id": "C5",
+      "severity": "HIGH",
+      "locations": [
+        "src/lib/solana/tlv.ts:42",
+        "src/lib/solana/tlv.ts:145"
+      ],
+      "description": "Upstream token-2022 changed ConfidentialTransferAccount.approved (@0) from PodBool to AccountApproval(u8) storing fee_key_epoch in bits 1..7 (valid values: 0, 1, 3, 5, ..., 255). Checking data[0] > 1 falsely flags valid ATAs with fee_key_epoch >= 1 as malformed.",
+      "status": "FIXED"
+    },
+    {
+      "id": "C6",
+      "severity": "MEDIUM",
+      "locations": [
+        "tools/sol_decode.py:602-638"
+      ],
+      "description": "cmd_bpf silently fails open on truncated accounts: tag=1 (Buffer) len=5..36 with has_auth=1 exits rc=0 printing 'Buffer Auth : None (IMMUTABLE)'; tag=3 (ProgramData) len=13..44 with has_auth=1 exits rc=0 printing a bogus truncated address (e.g. 87dLvfhK8W | OFF-CURVE (PDA)); crashes on len<4, tag=1 len=4, tag=3 len<13.",
+      "status": "FIXED"
+    },
+    {
+      "id": "C7",
+      "severity": "MEDIUM",
+      "locations": [
+        "tools/sol_decode.py:54",
+        "tools/sol_decode.py:454-520"
+      ],
+      "description": "Token-2022 PermissionedBurn extension (id=28, 32 bytes) is unhandled in sol_decode.py -> fails closed as TLV Malformed: True.",
+      "status": "FIXED"
+    },
+    {
+      "id": "C8",
+      "severity": "MEDIUM",
+      "locations": [
+        "tools/sol_decode.py:126-138",
+        "tools/sol_decode.py:247-315",
+        "tools/sol_decode.py:368-370",
+        "tools/sol_decode.py:555-579",
+        "tools/sol_decode.py:641-662"
+      ],
+      "description": "Missing bounds & canonicalization checks: find_pda accepts seed>32B, >16 seeds, and program_id!=32B; squads-v4 crashes at len=100 with rc_tag=1 and ignores rc_tag>=2, upper mask bits (mask & ~7), duplicate members; pump-global crashes <113B and stops at 145/1104B; lz-oft stops at 154/223B and accepts oft_type=99; token-2022 treats COption tag>=2 as None (REVOKED) and ignores PodBool>1 and AccountType!=1.",
+      "status": "FIXED"
+    },
+    {
+      "id": "C9",
+      "severity": "LOW",
+      "locations": [
+        "tools/sol_decode.py:85-93",
+        "tools/sol_decode.py:101-123",
+        "tools/sol_decode.py:142-163"
+      ],
+      "description": "b58decode strips chars in loop but computes leading '1' pad on unstripped string (' 111' -> 0 bytes); is_on_curve diverges on 24 non-canonical y>=P encodings vs solana-ed25519/dalek and 2 negative-zero encodings vs @solana/web3.js@1.98.0; load_raw b64 lacks validate=True ('AA!!BB==' -> 000041); key_tag labels all on-curve pubkeys as EOA; ZERO keys counted in eoa_cnt.",
+      "status": "FIXED"
+    },
+    {
+      "id": "C10",
+      "severity": "LOW",
+      "locations": [
+        "src/lib/scoring.ts:379-398",
+        "src/lib/scoring.ts:872-876",
+        "src/lib/solana/analyzers.ts:513-524",
+        "src/lib/solana/analyzers.ts:1067-1076",
+        "src/lib/solana/analyzers.ts:1151-1194"
+      ],
+      "description": "SolPQ minor/design defects: direct PDA scan of Squads v3/v4 prints hardcoded 'SPL Native Multisig'; extensionAuthorities omit resolveSquadsVault: true; OFTStore probe only scans mintAuthority.multisig.signers (skips direct single-PDA Native OFT); fragile knownProtocol.includes('Legacy') branch; internalAuthorities emit fail cards without affecting score/gov/pq.",
+      "status": "FIXED"
+    }
+  ],
+  "offlineEdgeTests": {
+    "b58LeadSpaceLen": 0,
+    "loadRawBadB64Hex": "000041",
+    "loadRawDeadbeefAutoHex": "deadbeef",
+    "isOnCurveDivergentVsSolanaEd25519": 24,
+    "isOnCurveDivergentVsWeb3Js": 2,
+    "sq4_100B_rc1_rc": 1,
+    "bpf_empty_rc": 1,
+    "bpf_tag1_len20_hasauth1": {
+      "rc": 0,
+      "falseImmutable": true
+    },
+    "bpf_tag3_len20_hasauth1": {
+      "rc": 0,
+      "bogusAddr": "87dLvfhK8W"
+    },
+    "pump_global_len9_rc": 1,
+    "t22_pburn_28_32B_malformed": true,
+    "t22_guard_355_357_ok": true,
+    "t22_pausable_bool2_malformed": false,
+    "t22_acctype2_malformed": false,
+    "t22_coption_tag2_revoked": true,
+    "spl_ms_m9_n15_rc": 0,
+    "pda_seed_40B_rc": 0,
+    "pda_prog_4char_rc": 0,
+    "outMetaMatchesScratch": true
+  },
+  "crossProtocolOverlaps": [
+    {
+      "key": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk",
+      "roles": [
+        "pyusd:freeze+9ext+mint[0]+oft_admin+3xG1SR_admin+PATHoS_upg",
+        "lz-endpoint-v2:DazbcrVY[0]"
+      ]
+    },
+    {
+      "key": "5gUuDFHswKi2QMA1qJHf6FEVhNCrHnyAdfWniMaUUPE4",
+      "lamports": 501414204059636,
+      "roles": [
+        "pyusd:mint[2] BfWsvy(1B PYUSD Minter PDA) minter_eoa",
+        "lz-endpoint-v2:DazbcrVY[1]"
+      ]
+    },
+    {
+      "key": "3LPh9LN88kxSe3shxLZ2R4jiNmHh2U2F9h9TmVKjc18P",
+      "roles": [
+        "jito-stake-pool:3yqoHF[3]",
+        "marinade-program:magrsHFQ[11]"
+      ]
+    },
+    {
+      "key": "4tbEe4AquJWyMh7f7yE5poFChhsuPbeGh7EHVQCvq2N8",
+      "roles": [
+        "pump-fun:upg[1]",
+        "pump-fun:global_auth[0]",
+        "pump-fun:admin_set_creator[6]"
+      ]
+    },
+    {
+      "key": "GhsuheYZYG3KEBnGifZmwtkv8wVvQ1unSU2rKkpwZ9Ak",
+      "roles": [
+        "pump-fun:upg[2]",
+        "pump-fun:global_auth[3]"
+      ]
+    }
+  ],
+  "protocols": [
+    {
+      "id": "squads-v4",
+      "address": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Immutable (Revoked)",
+        "score": 95,
+        "l1ProtocolCap": -5,
+        "governanceScore": 100,
+        "pqExposureScore": 100,
+        "riskLevel": "LOW"
+      },
+      "discrepancies": [],
+      "acctSha": "7843a80c3208dd0357e30f7a504e94d8b0f17fbc237142ee7e4363858af0b54a",
+      "pd": "Fy3YMJCvwbAXUgUM5b91ucUVA3jYzwWLHL3MwBqKsh8n",
+      "deploy": 302582236,
+      "pdLen": 1470461,
+      "elfLen": 1470416,
+      "pdSha": "e1c596fdcf397686dfa67cc568c8c2e4696a1ef6949de4c2d251527913af7f1e",
+      "elfSha": "dec8d3e0fae58c7c8f2416e5f67c25e673f047afd6dd2bba4a47e0b29a01d34c",
+      "ua": null,
+      "dyn": [],
+      "pre": []
+    },
+    {
+      "id": "spl-token",
+      "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Immutable (Revoked)",
+        "score": 95,
+        "l1ProtocolCap": -5,
+        "governanceScore": 100,
+        "pqExposureScore": 100,
+        "riskLevel": "LOW"
+      },
+      "discrepancies": [],
+      "acctSha": "5b31219b7bc4060b1638b933be5f50df3400109acfef12408a196d57ad119748",
+      "pd": "3gvYRKWyXRR9xKWe1ZjPhLY5ZJRN7KDB4rFZFGoJfFk2",
+      "deploy": 419472000,
+      "pdLen": 108645,
+      "elfLen": 108600,
+      "pdSha": "573971c9baedda479bf4c38537787ae396358009b4920f8a270bd2b31dde5fe3",
+      "elfSha": "8190d3f7ceb6cb7a7a8d8924bff89f9f611e15ce1f806f2b6237f3311a98f697",
+      "ua": null,
+      "dyn": [],
+      "pre": []
+    },
+    {
+      "id": "bonk",
+      "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Revoked",
+        "score": 95,
+        "l1ProtocolCap": -5,
+        "governanceScore": 100,
+        "pqExposureScore": 100,
+        "riskLevel": "LOW"
+      },
+      "discrepancies": [],
+      "acctSha": "1b6cd1e757e1a66a5290a89c1f3a4cb5c32b2c1390d3de0d65bb886dc93374da",
+      "dec": 5,
+      "supply": "8799426208801731469",
+      "ma": null,
+      "fa": null
+    },
+    {
+      "id": "jup-token",
+      "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Revoked",
+        "score": 95,
+        "l1ProtocolCap": -5,
+        "governanceScore": 100,
+        "pqExposureScore": 100,
+        "riskLevel": "LOW"
+      },
+      "discrepancies": [],
+      "acctSha": "0b977b87bcf3652292d60e19d81d9f9724e0a62a4e43cadb7e8a35137e53070a",
+      "dec": 6,
+      "supply": "6861485377286851",
+      "ma": null,
+      "fa": null,
+      "note": "Mint SHA-256 mutable across slots on holder Burn instructions even with revoked mintAuthority."
+    },
+    {
+      "id": "orca-whirlpool",
+      "address": "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Squads v4 (5/9)",
+        "score": 65,
+        "governanceScore": 90,
+        "pqExposureScore": 30,
+        "riskLevel": "MEDIUM"
+      },
+      "discrepancies": [],
+      "acctSha": "5ba0ae1569444542b67322d0f333b289d738efead363c02436c7869cf33c2928",
+      "pd": "CtXfPzz36dH5Ws4UYKZvrQ1Xqzn42ecDW6y8NKuiN8nD",
+      "deploy": 457152296,
+      "pdLen": 10485760,
+      "elfLen": 10485715,
+      "pdSha": "a49ebc534880f4aaf525b5fd1504aed6223928bdbbea6c83d40473eb17abd04e",
+      "elfSha": "c422b22f3eefe86dd55878a4f505b9c68c26e241dc96af1573ca032b24b8ee3f",
+      "ua": "GwH3Hiv5mACLX3ufTw1pFsrhSPon5tdw252DBs4Rx4PV",
+      "ms": {
+        "type": "SQUADS_V4",
+        "addr": "BQsDWkL417U4tVE2sDnPks469pKdm6YzFgKH77doiEjF",
+        "sha": "3e379b46fe2842a86adbd0bd783953f2ba3c983a1a6d5c71b5967cba6f931ebc",
+        "thr": 5,
+        "voters": 9,
+        "members": 13,
+        "onCurveAll": 13,
+        "tl": 86400,
+        "caZero": true,
+        "trail": 594,
+        "trailNz": 295
+      },
+      "dyn": [],
+      "pre": []
+    },
+    {
+      "id": "kamino-lending",
+      "address": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Squads v4 (5/10)",
+        "score": 65,
+        "governanceScore": 90,
+        "pqExposureScore": 30,
+        "riskLevel": "MEDIUM"
+      },
+      "discrepancies": [],
+      "acctSha": "1808e8ed8df1172b183662cdf5220eb26b12f39a35649801b400fd929f0135f5",
+      "pd": "9uSbGW1y9H5Av6H5TKxQ1wnFApSq2t3oEpfF2YfjDQGA",
+      "deploy": 478596751,
+      "pdLen": 10485760,
+      "elfLen": 10485715,
+      "pdSha": "b1127bd22559a72a8dd951ae0d3a13cc15ad40d24313178d330f653febfa005a",
+      "elfSha": "c235324633af2f4e0eced4cc7cbe557716df61150de7625673b37c90b582981f",
+      "ua": "GzFgdRJXmawPhGeBsyRCDLx4jAKPsvbUqoqitzppkzkW",
+      "ms": {
+        "type": "SQUADS_V4",
+        "addr": "6hhBGCtmg7tPWUSgp3LG6X2rsmYWAc4tNsA6G4CnfQbM",
+        "sha": "dd04a0d3a3528aca6c2fc9867fa6d9495a611859ee53084c124369a5d82667a6",
+        "thr": 5,
+        "voters": 10,
+        "members": 10,
+        "tl": 86400,
+        "caZero": true,
+        "trail": 98,
+        "trailNz": 0
+      },
+      "dyn": [],
+      "pre": []
+    },
+    {
+      "id": "jito-stake-pool",
+      "address": "SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Squads v3 (6/10)",
+        "score": 65,
+        "governanceScore": 85,
+        "pqExposureScore": 30,
+        "riskLevel": "MEDIUM"
+      },
+      "discrepancies": [],
+      "acctSha": "bc66023e91bfd1fa11684c078c4c0c98571ba98dfd641782c9ac9b3ff32dcea3",
+      "pd": "EmiU8AQkB2sswTxVB6aCmsAJftoowZGGDXuytm6X65R3",
+      "deploy": 469669929,
+      "pdLen": 1080509,
+      "elfLen": 1080464,
+      "pdSha": "45407a8521564fdc7ae8e52e236e8086d6918b6d228ce800ef6870f3ce2230cc",
+      "elfSha": "71f5918f08cb9314b814ca6ffce4bf31ffbb7887bbd7e87cf0b79907ebc71ba3",
+      "ua": "dPpFfahSWhm5M2RB3nVaHsXfnh9ooz5bWtR3WeUguDH",
+      "ms": {
+        "type": "SQUADS_V3",
+        "addr": "3yqoHFE4nBGchuVH5rJuZMFvsmnaDTuLLdvGPDUEJcbW",
+        "sha": "63e576f76068345c46cc28a3cfd11f0ea63aa14c9eac2beb8bbdf7aa5c4a0cc8",
+        "thr": 6,
+        "n": 10,
+        "trail": 288,
+        "trailNz": 0
+      },
+      "dyn": [],
+      "pre": []
+    },
+    {
+      "id": "pyth-receiver",
+      "address": "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ",
+      "verdict": "PARTIALLY_REFUTED",
+      "baseline": {
+        "authoritySummary": "Squads v3 (6/9)",
+        "score": 65,
+        "governanceScore": 85,
+        "pqExposureScore": 30,
+        "runtimeCryptoExposure": [
+          "secp256k1_recover"
+        ],
+        "riskLevel": "MEDIUM"
+      },
+      "discrepancies": [
+        "Program SMPLVC8... is Pyth/Squads Mesh (mesh v0.0.1 IDL), not generic legacy Squads v3.",
+        "Realloc tail of FVQyHcoo... is 224 bytes (160 non-zero), not 256 bytes (192 non-zero): first 32 bytes (@346..378) are live external_authority = 9HKkxg5... (Pyth DAO GovernanceV2, 50% YesVote, 25M PYTH min, 7d vote).",
+        "SMPLVC8... upgrade authority is resolved to Pyth DAO ProgramGovernanceV2 HVx4oW7... (67% YesVote), which also governs pytGY6... and Pyth Staking pytS9TjG...."
+      ],
+      "acctSha": "32cab287ded6848dc79ac6ab1812427df8c00fafefcd653517a1bb539fd8b9a9",
+      "pd": "96QrNCjmh32H9quY9DX4NEH81nECVsbkATBDZeoVbvLV",
+      "deploy": 327047637,
+      "pdLen": 1355965,
+      "elfLen": 1355920,
+      "pdSha": "7d6b25889921f04901994d4c9a07d6a8b0c191c8b1c3b0178b72592e060dbe64",
+      "elfSha": "0d6bf9142c2eb1fdb8ead48054491369bed3a8d6846c5887e362844155599ab2",
+      "ua": "6oXTdojyfDS8m5VtTaYB9xRCxpKGSvKJFndLUPV3V3wT",
+      "ms": {
+        "type": "SQUADS_MESH",
+        "prog": "SMPLVC8MxZ5Bf5EfF7PaMiTCxoBAcmkbM2vkrvMK8ho",
+        "idl": "G64dgFqVe8bjcWKCnWXkunxfbdN6Qi6f7XktL7cKohjY",
+        "addr": "FVQyHcooAtThJ83XFrNnv74BcinbRH3bRmfFamAHBfuj",
+        "sha": "fa26298cd07885834fd95780d77f6ded70f7ab87312c03d11279dbf247df3b88",
+        "thr": 6,
+        "n": 9,
+        "extAuth": "9HKkxg5dpqjUEW1U2r76SpQCH7uvDMciytNYxrpwMVNc",
+        "extAuthCfg": "GovernanceV2 YesVote50% 25M_PYTH 7d_vote 0s_holdup",
+        "progUpgAuth": "HVx4oW785bu8QDQ8AwSVfD7H4iuH51ttakc2G5f9XTX8",
+        "progUpgCfg": "ProgramGovernanceV2 YesVote67% 25M_PYTH 7d_vote 0s_holdup (also governs pytGY6 & pytS9TjG)",
+        "realm": "4ct8XU5tKbMNRphWy4rePsS9kBqPhDdvZoGpmprPaug4",
+        "realmAuth": null,
+        "trail": 224,
+        "trailNz": 160
+      },
+      "dyn": [
+        "sol_secp256k1_recover"
+      ],
+      "pre": []
+    },
+    {
+      "id": "drift-v2",
+      "address": "dRiftyHA39MWEi3m9aunc5MzRF1JYuBsbn6VPcn33UH",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Squads v4 (4/5)",
+        "score": 65,
+        "governanceScore": 85,
+        "pqExposureScore": 25,
+        "riskLevel": "MEDIUM"
+      },
+      "discrepancies": [],
+      "acctSha": "8eaf092e3815f4de88417e90233b7d38719987bdd915cedd478833241d3c04a0",
+      "pd": "7dLgmtcTavcguNoynVimF9ZNVb13FvhXVRfj2HyrDGaP",
+      "deploy": 429731225,
+      "pdLen": 6673114,
+      "elfLen": 6673069,
+      "pdSha": "54d61c27d5b433d0c316d06e4246803a5bbabb1b3930e2027992c33080c4b2b4",
+      "elfSha": "8fd1059e0de70ab1e8c8939d5b12a5a1195c713ce7c894c0ae946d24131c4b3c",
+      "ua": "8jj7zJgdr5bDndc7evM74FMGwzLPmd4u4QxNzFi1BMai",
+      "ms": {
+        "type": "SQUADS_V4",
+        "addr": "7qipzLR9j1JcvdxE1XJEFgvoyFmgBpgw5hMdHBMPcJtM",
+        "sha": "9a958594d0d48d5e60a090244add98b3ebd1806ebe83dd68f67d8ec5848a0cd7",
+        "thr": 4,
+        "voters": 5,
+        "members": 6,
+        "tl": 3600,
+        "caZero": true,
+        "trail": 329,
+        "trailNz": 33
+      },
+      "dyn": [],
+      "pre": []
+    },
+    {
+      "id": "token-2022",
+      "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Squads v3 (4/6)",
+        "score": 65,
+        "governanceScore": 80,
+        "pqExposureScore": 25,
+        "hndlExposed": true,
+        "runtimeCryptoExposure": [
+          "zk_elgamal"
+        ],
+        "riskLevel": "MEDIUM"
+      },
+      "discrepancies": [
+        "Note on heuristic: ELF .dynsym imports only sol_curve_group_op (sol_zk_token_elgamal_op does not exist in Agave, and ZkE1Gama1Proof program ID was not found as literal/u64 chunks in DoU57A...)."
+      ],
+      "acctSha": "bae3e5d63e30c0c3e6fe788b9e027bf003ca5e5bb46d3a9627e034bb3002ea5c",
+      "pd": "DoU57AYuPFu2QU514RktNPG22QhApEjnKxnBcu4BHDTY",
+      "deploy": 460497271,
+      "pdLen": 1382061,
+      "elfLen": 1382016,
+      "pdSha": "babc437405bea7f9d4083097a7266db84de58330bdc41c2b54f1f4e4c66aaa94",
+      "elfSha": "15a2e615a42e20f31714bbaaee43002ae6f1cda2e8d7118243117ab3c1342e2d",
+      "ua": "AeLmXCbPaQHGWRLr2saFsEVfmMNuKnxRAbWCT9P5twgz",
+      "ms": {
+        "type": "SQUADS_V3",
+        "addr": "BnD53519LK7QM4ERBGvLedZDe1VoTPgtiBkGPWAACiMZ",
+        "sha": "14da11e00a4cb95b04d884015656106776798afed1b036361c5bdf83422101a2",
+        "thr": 4,
+        "n": 6,
+        "trail": 0,
+        "trailNz": 0
+      },
+      "dyn": [
+        "sol_curve_group_op"
+      ],
+      "pre": []
+    },
+    {
+      "id": "jupiter-v6",
+      "address": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Squads v3 (4/7)",
+        "score": 65,
+        "governanceScore": 80,
+        "pqExposureScore": 25,
+        "runtimeCryptoExposure": [
+          "secp256k1_recover"
+        ],
+        "riskLevel": "MEDIUM"
+      },
+      "discrepancies": [],
+      "acctSha": "77969e6c064ab31f68250951941ad20690dfc23e97870e63006ccdad39c8a47e",
+      "pd": "4Ec7ZxZS6Sbdg5UGSLHbAnM7GQHp2eFd4KYWRexAipQT",
+      "deploy": 475802870,
+      "pdLen": 2892269,
+      "elfLen": 2892224,
+      "pdSha": "8f5a6968288ba4a3992240273f2b6aee64cceb8106456b3e054f5e91bd0c1a2f",
+      "elfSha": "8dc677fecd01ec65c5e4c85c42851a92e262dd83eab9df4705a93411a46310e9",
+      "ua": "CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ",
+      "ms": {
+        "type": "SQUADS_V3",
+        "addr": "7ZyDFzet6sKgZLN4D89JLfo7chu2n7nYdkFt5RCFk8Sf",
+        "sha": "382056c82a3c161f1d3fd1d82323d80bd23a790f96d5f3f3cd6f123cd34e78d3",
+        "thr": 4,
+        "n": 7,
+        "trail": 320,
+        "trailNz": 31
+      },
+      "dyn": [
+        "sol_secp256k1_recover"
+      ],
+      "pre": []
+    },
+    {
+      "id": "raydium-v4",
+      "address": "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Squads v4 (3/4)",
+        "score": 65,
+        "governanceScore": 80,
+        "pqExposureScore": 25,
+        "riskLevel": "MEDIUM"
+      },
+      "discrepancies": [],
+      "acctSha": "e0158ece76d8f8bacc8b080fc3a468546000c7790a02163b2b56f376d42c0540",
+      "pd": "A7ZG7ByDi8DpzT9Ab7CiXhvgYTJQmaDPJkMDoPitaCQV",
+      "deploy": 445763204,
+      "pdLen": 1406429,
+      "elfLen": 1406384,
+      "pdSha": "1c3b16acf2843fc583647717c636655d92475e588f3bea39e92606849c861ca0",
+      "elfSha": "3bcf0828cf38e5f703adbf31dc1bf81f0a1254dcb176ca950ae52231c20e6d14",
+      "ua": "FytDrVzDybM1TwFQPGb8qaxZR7dBCzNeqT3vtQsceZQK",
+      "ms": {
+        "type": "SQUADS_V4",
+        "addr": "tr8rgazUrZzgdkfc6Q622nVJHMMzh29trdBE2uBHb4u",
+        "sha": "4ae74e5d27f8947f427d89241685b633a2ffd0d687a056382487e14120019ef1",
+        "thr": 3,
+        "voters": 4,
+        "members": 4,
+        "tl": 0,
+        "caZero": true,
+        "trail": 296,
+        "trailNz": 0
+      },
+      "dyn": [],
+      "pre": []
+    },
+    {
+      "id": "pump-fun",
+      "address": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+      "verdict": "CONFIRMED_WITH_OMISSIONS",
+      "baseline": {
+        "authoritySummary": "Squads v4 (3/4)",
+        "score": 65,
+        "governanceScore": 80,
+        "pqExposureScore": 25,
+        "riskLevel": "MEDIUM"
+      },
+      "discrepancies": [
+        "Baseline & sol_decode.py stop at offset 145 of 1,104-byte Global PDA, omitting additional internal roles: set_creator EOA (39azUY...), holder_reward EOA (HckQ93..., ~61.07 SOL), admin_set_creator Squads v4 (xzexJV...) containing a nested self-referential Squads v4 (EAm1vq7..., 2-of-11, member[2] == its own Vault #0 2ajVpV5w...), and 22 off-curve fee recipient PDAs.",
+        "Single EOA withdraw_authority emits a fail card in SolPQ but does not reduce composite/dual-axis scores."
+      ],
+      "acctSha": "8101492b544ce08703d5de95363bf796e7e4cd17d03639cfe603071fb59652eb",
+      "pd": "B5MvUwXdiW1NMM6QFFD3ssPKBujD4zMohncbM73Z2BQu",
+      "deploy": 477469970,
+      "pdLen": 10485760,
+      "elfLen": 10485715,
+      "pdSha": "ce1f8c2fd95de67d04fbf80ba55fb9ae7278edadae43257e81b319cac2794173",
+      "elfSha": "ab497fa0c0194a80337ac4fe532753e5a363ff451d5278077782e07f9cb25bfe",
+      "ua": "7gZufwwAo17y5kg8FMyJy2phgpvv9RSdzWtdXiWHjFr8",
+      "upgMs": {
+        "addr": "2yMoQqQrtbhq3nQ3wFoQQawWS65qcqUXcwHEYha4rshW",
+        "sha": "075d9ee0e1e3bee0d698361335008e0f49e757342972ff53cc7ef71dc86c1ad1",
+        "thr": 3,
+        "n": 4,
+        "trail": 263,
+        "trailNz": 66
+      },
+      "global": {
+        "addr": "4wTV1YmiEkRvAtNtsSGPtUrqRYQMe5SKy2uB4Jjaxnjf",
+        "len": 1104,
+        "sha": "bc556ef56844abf3580516e9b7f24b291ce4041328a9f2b7c6eea87f934a7e5b",
+        "authMs": "8EujzwPFNhZ5m4Kpa2XtrumNgwCbhgWwny9YWLCKA5at",
+        "feeRecipOwner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+        "feeArraysAllOffCurve": 22,
+        "withdrawEoa": "39azUYFWPz3VHgKCf3VChUwbpURdCHRxjWVowf5jUJjg",
+        "setCreatorEoa": "39azUYFWPz3VHgKCf3VChUwbpURdCHRxjWVowf5jUJjg",
+        "adminSetCreatorMs": "xzexJVTxepkeAdTtjiuvGa7y3zwqyvwNP3LcDAzhoJ4",
+        "nestedSelfRefMs": {
+          "addr": "EAm1vq7JKRfzJEXBvEdWy1VwXRBw6pwiaELFJZJrk8TB",
+          "vault0": "2ajVpV5w2iYtxUuKK6wM3WF1rZ5v8QzjSPmnjsbJnC6k",
+          "sha": "7f27ceac688b475e88a6e03e463d131354af9d83f14b2263c965c0708d653228",
+          "thr": 2,
+          "voters": 11,
+          "onCurveVoters": 10,
+          "selfMemberIdx": 2,
+          "trail": 165,
+          "trailNz": 165
+        },
+        "holderRewardEoa": "HckQ93Xqjjo8mwt5pNPWvyCTZXQZ858rvzmm7ZRrZg9t",
+        "holderRewardLam": 61325646689
+      },
+      "dyn": [],
+      "pre": []
+    },
+    {
+      "id": "usdc",
+      "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Mint: SPL Multisig (2/4) · Freeze: SPL Multisig (2/4)",
+        "score": 60,
+        "governanceScore": 75,
+        "pqExposureScore": 20,
+        "riskLevel": "MEDIUM"
+      },
+      "discrepancies": [],
+      "acctSha": "bbb40444aa0253818b6ab14ef4d6527bc42e52cb70c1e9924e4a94ff74d03642",
+      "dec": 6,
+      "supply": "8664782694759430",
+      "mintMs": {
+        "addr": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
+        "sha": "b9067759c4d45249272c80afc2ed0d10d3070e71f3e0bbe62bcf3b3e11a54877",
+        "m": 2,
+        "n": 4
+      },
+      "freezeMs": {
+        "addr": "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar",
+        "sha": "371cacce67833f2d9085c82175b0bbfd8237d9dda1e9221ffbe1eedc463fdca0",
+        "m": 2,
+        "n": 4
+      },
+      "uniqueOnCurve": 8
+    },
+    {
+      "id": "usdt",
+      "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Mint: SPL Multisig (2/3) · Freeze: SPL Multisig (2/3)",
+        "score": 60,
+        "governanceScore": 75,
+        "pqExposureScore": 20,
+        "riskLevel": "MEDIUM"
+      },
+      "discrepancies": [],
+      "acctSha": "422035d11cb0fecefd26b2df478b9260715e088d2628ab80fd99845be586c0c0",
+      "dec": 6,
+      "supply": "3839902857393436",
+      "sharedMs": {
+        "addr": "Q6XprfkF8RQQKoQVG33xT88H7wi8Uk1B1CC7YAs69Gi",
+        "sha": "14c38d216000187e448ae783d27df553e725ae6cd24371f771b480787bdd8267",
+        "m": 2,
+        "n": 3
+      }
+    },
+    {
+      "id": "jitosol",
+      "address": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Mint: Off-Curve PDA · Freeze: Revoked",
+        "score": 60,
+        "governanceScore": 55,
+        "pqExposureScore": 20,
+        "riskLevel": "MEDIUM"
+      },
+      "discrepancies": [],
+      "acctSha": "4d294edad594117809fa9f64d9d70952af045a6988f3af94ef0d32a349d14a5f",
+      "dec": 9,
+      "supply": "7604421322956079",
+      "ma": "6iQKfEyhr3bZMotVkW6beNZz5CPAkiwvgV2CTje9pVSS",
+      "fa": null,
+      "poolManager": "5eosrve6LktMZgVNszYzebgmmC7BjLK8NoWyRQtcmGTF",
+      "note": "Mint SHA-256 mutable across slots on stake/unstake."
+    },
+    {
+      "id": "msol",
+      "address": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+      "verdict": "CONFIRMED",
+      "baseline": {
+        "authoritySummary": "Mint: Off-Curve PDA · Freeze: Revoked",
+        "score": 60,
+        "governanceScore": 55,
+        "pqExposureScore": 20,
+        "riskLevel": "MEDIUM"
+      },
+      "discrepancies": [],
+      "acctSha": "c3721e453ee2ca21908d5c400d244d2269960540ba70589128f51ff738d0246d",
+      "dec": 9,
+      "supply": "1542480271884103",
+      "ma": "3JLPCS1qM2zRw3Dp6V4hZnYHd4toMNPkNesXdX9tg6KM",
+      "fa": null,
+      "stateAdmin": "42VJbDihcS81YJPbuhHnHgvo1ehu42j8VK9sNwrnAarR"
+    },
+    {
+      "id": "marinade-program",
+      "address": "MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD",
+      "verdict": "PARTIALLY_REFUTED",
+      "baseline": {
+        "authoritySummary": "Off-Curve PDA",
+        "score": 60,
+        "governanceScore": 55,
+        "pqExposureScore": 20,
+        "riskLevel": "MEDIUM"
+      },
+      "discrepancies": [
+        "Upgrade authority 551FBXSXdhcRDDkdcb3ThDRg84Mwe5Zs6YjJ1EEoyzBp is NOT an opaque unresolved PDA: it is cryptographically verified (bump=253) as the PDA of Coral/Serum Multisig magrsHFQxkkioAy45VWnZnFBBdKVdy2ZiRoRGYT9Wed (6-of-13 unique on-curve Ed25519 keys, immutable program msigmtwzgXJHj2ext4XJjCDmpbcMuufFb5cHuwg6Xdt).",
+        "Under SolPQ scoring rules, marinade-program should score 65 (+5), governanceScore 85 (+30), pqExposureScore 30 (+10)."
+      ],
+      "acctSha": "fb6e5100e9c58bca79cf0f1b7f98a7d5fbbb9d86811f11ea4b818f556198f02e",
+      "pd": "4PQH9YmfuKrVyZaibkLYpJZPv2FPaybhq2GAuBcWMSBf",
+      "deploy": 433290841,
+      "pdLen": 2009383,
+      "elfLen": 2009338,
+      "pdSha": "8a54d8369d8a55288a2c06d2aa604c0cebee5c7baa2da7c9a63fa5eac61b8815",
+      "elfSha": "296fd550ce78a556ba05dbaff8f8fd6c04fa538bc99f9a0a836e5e430645a3ac",
+      "ua": "551FBXSXdhcRDDkdcb3ThDRg84Mwe5Zs6YjJ1EEoyzBp",
+      "ms": {
+        "type": "CORAL_SERUM_MULTISIG",
+        "prog": "msigmtwzgXJHj2ext4XJjCDmpbcMuufFb5cHuwg6Xdt",
+        "progImmutable": true,
+        "addr": "magrsHFQxkkioAy45VWnZnFBBdKVdy2ZiRoRGYT9Wed",
+        "sha": "ce688fd95c1ae4cb2ad4d862c4ea7949f8c10950ca8dfc501ee6254ebbfa4928",
+        "thr": 6,
+        "n": 13,
+        "uniqueOnCurve": 13,
+        "nonce": 253,
+        "seq": 1,
+        "trail": 384,
+        "trailNz": 0
+      },
+      "expectedScore": {
+        "score": 65,
+        "gov": 85,
+        "pq": 30
+      },
+      "dyn": [],
+      "pre": []
+    },
+    {
+      "id": "pyusd",
+      "address": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+      "verdict": "CONFIRMED_WITH_OMISSIONS",
+      "baseline": {
+        "authoritySummary": "Mint: SPL Multisig (1/6) · Freeze: Single EOA · +9 T22 auths",
+        "score": 10,
+        "governanceScore": 10,
+        "pqExposureScore": 5,
+        "hndlExposed": true,
+        "riskLevel": "CRITICAL"
+      },
+      "discrepancies": [
+        "Omitted supply-chain details: 3 G1SRHec1 Minter PDAs (all admin=2apBGMsS...) carry 3 funded hot-minter EOAs (500M / 1B / 10 PYUSD caps); signer[2] hot-minter 5gUuDFHs... (~503,538 SOL) is ALSO keys[1] of LayerZero Endpoint v2 4-of-5 Squads v3 DazbcrVY..., alongside keys[0]=2apBGMsS... -> Paxos holds 2/5 keys (unilateral veto over LayerZero Endpoint v2 upgrades on Solana).",
+        "Omitted signer[4] HVU44Q...: Paxos PATH (PATHoSqtK84oEVFGj6vdrRx9dvh1vhDYuBqGmX3eC5Y), upgradeable by 2apBGMsS..., ELF imports sol_secp256k1_recover."
+      ],
+      "acctSha": "20c0b411b63f094b20de54e7e6a4786be5c971be85b7a76f10dd4fbe2ce63fe4",
+      "len": 866,
+      "dec": 6,
+      "supply": "691703321785838",
+      "fixturePath": "fixtures/pyusd_mint.b64",
+      "fixtureSlot": 479322217,
+      "fixtureSha": "20c0b411b63f094b20de54e7e6a4786be5c971be85b7a76f10dd4fbe2ce63fe4",
+      "fixtureSupply": "691703321785838",
+      "ext": 8,
+      "extAuths": 9,
+      "elGamalWithdraw": "2u9rVXG8n3sN1ChKwrkQZaWoPapzC49iBXd2Y9Kpg5cJ",
+      "fa": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk",
+      "mintMs": {
+        "addr": "DRXA1H9SjZPyPCEeuAWpfwk8GqVW6dZsKFAtdfpFwApX",
+        "sha": "ca2d412af84cc76fc304df8293e6d46421c88088515d59d2037084dba2bfd46e",
+        "m": 1,
+        "n": 6,
+        "minterPdasG1SR": [
+          {
+            "idx": 1,
+            "pda": "3QaqDJS5angcPhW1HsMbB74vJbzWNcy1r5bwtATUro7d",
+            "eoa": "HJDzApv7os9GhYStrgobMjzh7guweq8SMRSip9AU3Jt3",
+            "capPyusd": 500000000,
+            "bump": 255
+          },
+          {
+            "idx": 2,
+            "pda": "BfWsvypxRvQ4KUhyJ2gLeFEkhRx3LgfkVahXMj6Kz3LN",
+            "eoa": "5gUuDFHswKi2QMA1qJHf6FEVhNCrHnyAdfWniMaUUPE4",
+            "capPyusd": 1000000000,
+            "bump": 252,
+            "alsoLzEpSigner1": true
+          },
+          {
+            "idx": 5,
+            "pda": "8rjAiCX71uGK7FQLkfbMLvikLkB6HfNjnX81VnYY2Z3X",
+            "eoa": "9oyJP8yrpRoYSYE5nd7ds7dp88V7cpMU68dYXPELtXrS",
+            "capPyusd": 10,
+            "bump": 255
+          }
+        ],
+        "oft": {
+          "addr": "AuVW19qwit2bxZqcspGZLsbq2ZiqosvryTNXE8UZSeGh",
+          "sha": "de7ffc68b18f40b7cb505a62ab5ecb7f9c8181d804d5c2424ad1592808c47e02",
+          "feeBps": 0,
+          "paused": false,
+          "lzMs": "DazbcrVYizBrecec7vHJnSrhinc6y3nMWtkPj76hudui",
+          "lzMsSha": "2e804d103fc5c3f221d325b1ca3285cd4e1945bb0999570ae91ace0bc993f126",
+          "lzThr": "4/5",
+          "paxosSignersInLz": 2
+        },
+        "pathos": {
+          "idx": 4,
+          "pda": "HVU44QhbeMGuMvmnqsjsoRmZiSB6iFp1z2rXEiJnpgEU",
+          "prog": "PATHoSqtK84oEVFGj6vdrRx9dvh1vhDYuBqGmX3eC5Y",
+          "upgAuth": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk",
+          "dyn": [
+            "sol_secp256k1_recover"
+          ]
+        }
+      }
+    }
+  ],
+  "auxProgramElfs": [
+    {
+      "name": "squads-mesh",
+      "pd": "8A87k3JWCsT7W6Lyp5H2pqZXAneJRiYVbMe8XfjK23Jv",
+      "pdLen": 803533,
+      "elfLen": 803488,
+      "pdSha": "9ab844bfad142f44f70b2945d99944445b83b35df3b6f5a603c447e7f7269cbb",
+      "elfSha": "48cf66db7d7c0090e1d1f1b4279742b4c5bbe1b3079fd34a80d3900a29c57eba",
+      "dyn": []
+    },
+    {
+      "name": "paxos-oft",
+      "pd": "Gvgyba4eLM2hqC8GUZoMsfWRSpe3SzNbXwHDmLERLj1p",
+      "pdLen": 556549,
+      "elfLen": 556504,
+      "pdSha": "93add03e3089205690882642239aba702ac8ebf979b58f8cbf0d703c49e91076",
+      "elfSha": "06ae80024cdb94ff183b0110d946c3185baf8cbbcce433feb7009ba548363842",
+      "dyn": []
+    },
+    {
+      "name": "lz-endpoint-v2",
+      "pd": "9RJbAS28AVA4WamkGMHBA3eymx4AsoPWAbJkN28CqJCz",
+      "pdLen": 819989,
+      "elfLen": 819944,
+      "pdSha": "09de76456e102de99bfa34564827edefb4e252511130c0f1eb8e90587e73cf09",
+      "elfSha": "caa868d80b000c488e60e99828e366e773dde877ccc92b67f81df03b608639d4",
+      "dyn": []
+    },
+    {
+      "name": "g1sr-pyusd",
+      "pd": "DyGgsA2jcwazqktfpmUSAxEDy181RkuVNMNb8Cv8k82S",
+      "pdLen": 341445,
+      "elfLen": 341400,
+      "pdSha": "6a8f8a99076fa9e2a85f7b000cc31d2534276c56c2feeecd3acd989fe98e35de",
+      "elfSha": "081d1df9f66adb7c2bdd21d349ae72378e599ae00f959e0eba11957c4df168f7",
+      "dyn": []
+    },
+    {
+      "name": "pathos-pyusd",
+      "pd": "ye3UPrXcsFkTp2RrptW3pLoeA78z6pLwEeQG7ERLq7Y",
+      "pdLen": 916797,
+      "elfLen": 916752,
+      "pdSha": "9e1f44ef07e0a06a3bfb2b6aacb3df8bc2c99d6e45c7f47f887e97b6091bf966",
+      "elfSha": "68df600704129d729e35e962dce2e3b2a29653349ab6d1c9575063d8b3b904ec",
+      "dyn": [
+        "sol_secp256k1_recover"
+      ]
+    },
+    {
+      "name": "coral-ms",
+      "pd": "Byv7ejkGYaxSh3WTi36gHK9LBsKEMsx4NVJLB4DfYUTm",
+      "pdLen": 244493,
+      "elfLen": 244448,
+      "pdSha": "234932206096c5b1467961d2fc7aac6efcca35bd10c9a1890405c6956f4b132b",
+      "elfSha": "22546a622ab9f8780a01a3fbf4111673cbebca1f17b11cc3aa3a59e3a0cbedf5",
+      "dyn": []
+    },
+    {
+      "name": "squads-v3",
+      "pd": "Q1xCTDDfdfB4jk2Wicw1HdutFVdRik5LMKYMcZdT2rU",
+      "pdLen": 794061,
+      "elfLen": 794016,
+      "pdSha": "6295607fd48a6f22f90b835bb9eaa51d7b83d0199dc9c3114e3af47ec172e4aa",
+      "elfSha": "757fb8ad1ebce912970d59c2022f1fd0711aa46280e59c37ca8ad56a91e685a2",
+      "dyn": []
+    },
+    {
+      "name": "pyth-gov",
+      "pd": "BGAvZAcbxEjvThaPfoc8KC662MqacCA55Kp8FTdAEV7k",
+      "pdLen": 2000045,
+      "elfLen": 2000000,
+      "pdSha": "f8c2b6d5138a1af3b25277dae4cb48f95469ef6cc2e0f7b6be04c8d1937b1d92",
+      "elfSha": "ab14bd1e3cf990a887dd3c2a4fef109500736521a9f9502d8a2b3006a093f8e6",
+      "dyn": []
+    }
+  ]
+}
