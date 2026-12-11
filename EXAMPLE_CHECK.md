@@ -1,6 +1,6 @@
 # Example Verification Run (`EXAMPLE_CHECK.md`)
 
-> **Language:** English | [Русский](docs/ru/EXAMPLE_CHECK.md)
+> **Language:** English
 
 > Logged live "blind" dogfooding run of the commands in [VERIFY_YOURSELF.md](VERIFY_YOURSELF.md) inside a clean temporary directory `<TEMP>/solpq_verify_check`, executed without reading `SolPQ` source code and cross-checked against [offline_verification.json](offline_verification.json).
 
